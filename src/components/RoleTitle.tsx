@@ -16,6 +16,7 @@ const RoleTitle = ({ loading }: { loading: string | null }) => {
   const [word, setWord] = useState({ now: 0, before: -1 });
   const [running, setRunning] = useState(false);
   const [widths, setWidths] = useState<number[]>([]);
+  const pick = useRef<HTMLSpanElement>(null);
   const sizer = useRef<HTMLSpanElement>(null);
   const beat = useRef(0);
   const rest = useRef(0);
@@ -57,6 +58,20 @@ const RoleTitle = ({ loading }: { loading: string | null }) => {
     };
   }, [start, stop]);
 
+  // A resting finger does what the pointer does (see lib/fingerHover.ts).
+  useEffect(() => {
+    const el = pick.current;
+    if (!el) return;
+    const enter = () => { hovering.current = true; start(); };
+    const leave = () => { hovering.current = false; stop(); };
+    el.addEventListener("fingerenter", enter);
+    el.addEventListener("fingerleave", leave);
+    return () => {
+      el.removeEventListener("fingerenter", enter);
+      el.removeEventListener("fingerleave", leave);
+    };
+  }, [start, stop]);
+
   // The box follows the width of each word, so measure them all once per size.
   useLayoutEffect(() => {
     const el = sizer.current;
@@ -76,18 +91,18 @@ const RoleTitle = ({ loading }: { loading: string | null }) => {
         designer <br className="hero__wide" />
         and <br className="hero__narrow" />
         <span
+          ref={pick}
           className={`pick ${running ? "is-running" : ""}`}
           onPointerEnter={(e) => {
             if (e.pointerType !== "mouse") return;
             hovering.current = true;
             start();
           }}
-          onPointerLeave={() => {
-            if (!hovering.current) return;
+          onPointerLeave={(e) => {
+            if (e.pointerType !== "mouse") return;
             hovering.current = false;
             stop();
           }}
-          onPointerUp={(e) => e.pointerType !== "mouse" && step()}
         >
           {/* Reserves room for the longest word, so nothing else moves. */}
           <span className="pick__sizer" ref={sizer}>

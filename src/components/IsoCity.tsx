@@ -57,7 +57,7 @@ const IsoCity = () => {
   const glide = useRef<number | null>(null);
   const wake = useRef(() => {});
   const progress = useRef(still ? 1 : 0);
-  const drag = useRef({ on: false, moved: false, sx: 0, sy: 0, bx: 0, by: 0, id: -1, lx: 0, lt: 0 });
+  const drag = useRef({ on: false, moved: false, sx: 0, sy: 0, bx: 0, by: 0, id: -1, lx: 0, lt: 0, again: false });
 
   const buildings = useMemo(
     () =>
@@ -311,12 +311,22 @@ const IsoCity = () => {
   );
 
   const onPointerDown = (e: React.PointerEvent) => {
+    let again = false;
+    if (e.pointerType !== "mouse") {
+      // A finger lights the building up as soon as it lands, like the pointer.
+      const hit = hitTest(e.target);
+      if (hit) {
+        endRound();
+        again = active?.id === hit.id && active.copy === hit.copy;
+        if (!again) setActive(hit);
+      }
+    }
     if (e.button !== 0 && e.pointerType === "mouse") return;
     glide.current = null;
     vel.current = 0;
     drag.current = {
       on: true, moved: false, sx: e.clientX, sy: e.clientY,
-      bx: pos.current.x, by: pos.current.y, id: e.pointerId, lx: e.clientX, lt: e.timeStamp,
+      bx: pos.current.x, by: pos.current.y, id: e.pointerId, lx: e.clientX, lt: e.timeStamp, again,
     };
   };
 
@@ -350,8 +360,8 @@ const IsoCity = () => {
     }
     const hit = hitTest(e.target);
     if (!hit) return setActive(null);
-    // Mouse opens straight away. Touch: first tap shows the name, second opens.
-    if (e.pointerType === "mouse" || (active?.id === hit.id && active.copy === hit.copy)) {
+    // Mouse opens straight away. Touch: the first tap shows the name, the second opens.
+    if (e.pointerType === "mouse" || d.again) {
       setActive(hit);
       open(hit.id);
     } else setActive(hit);

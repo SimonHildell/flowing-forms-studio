@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Button from "./Button";
 import LoopVideo from "./LoopVideo";
 import gameLoop from "@/assets/game/game-loop.mp4";
@@ -12,12 +13,27 @@ import { GAME } from "@/data/site";
 const GameSection = () => {
   const [playing, setPlaying] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
-  // Phones get the full page instead: the game needs both thumbs and the screen.
+  // On a phone the game needs the whole screen, so there it opens over the page.
   const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
 
   useEffect(() => {
-    if (playing) frame.current?.focus();
-  }, [playing]);
+    if (!playing) return;
+    frame.current?.focus();
+    if (!touch) return;
+    const root = document.documentElement;
+    root.style.overflow = "hidden";
+    return () => { root.style.overflow = ""; };
+  }, [playing, touch]);
+
+  const game = (
+    <iframe
+      ref={frame}
+      src={GAME}
+      title="Simon Hildell's playground city"
+      allow="autoplay; fullscreen; encrypted-media"
+      onLoad={() => frame.current?.focus()}
+    />
+  );
 
   return (
     <section id="game" className="dark-zone section" data-dark="true">
@@ -29,29 +45,38 @@ const GameSection = () => {
             in there somewhere.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            {!touch && (
-              <Button solid mark={playing ? undefined : "right"} onClick={() => setPlaying((p) => !p)}>
-                {playing ? "Stop the game" : "Play it here"}
-              </Button>
-            )}
-            <Button href={GAME} solid={touch} mark="out">Open full screen</Button>
+            <Button
+              solid
+              mark={playing && !touch ? undefined : "right"}
+              onClick={() => setPlaying((p) => !p)}
+            >
+              {playing && !touch ? "Stop the game" : "Play it here"}
+            </Button>
+            <Button href={GAME} mark="out">Open full screen</Button>
           </div>
         </div>
 
         <div className="game md:col-span-8">
-          {playing ? (
-            <iframe
-              ref={frame}
-              src={GAME}
-              title="Simon Hildell's playground city"
-              allow="autoplay; fullscreen; encrypted-media"
-              onLoad={() => frame.current?.focus()}
-            />
+          {playing && !touch ? (
+            game
           ) : (
             <LoopVideo src={gameLoop} poster={gamePoster} className="h-full w-full object-cover" />
           )}
         </div>
       </div>
+
+      {playing && touch &&
+        createPortal(
+          <div className="game-screen dark-zone" role="dialog" aria-label="Game">
+            <div className="game-screen__bar">
+              <Button mark="left" className="btn--small" onClick={() => setPlaying(false)}>
+                Back to the site
+              </Button>
+            </div>
+            <div className="game-screen__view">{game}</div>
+          </div>,
+          document.body,
+        )}
     </section>
   );
 };

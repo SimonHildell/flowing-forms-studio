@@ -166,7 +166,8 @@
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
   }
-  .link:hover { background: var(--magenta); color: #000; }
+  .link[data-touched] { background: var(--magenta); color: #000; }
+  @media (hover: hover) { .link:hover { background: var(--magenta); color: #000; } }
 }
 
 .mark {
@@ -221,8 +222,8 @@
   .btn:hover { color: #000; border-color: var(--magenta); }
   .btn:hover::before { clip-path: polygon(0 0, calc(100% + 6rem) 0, 100% 100%, -6rem 100%); }
 }
-.btn:active { color: #000; border-color: var(--magenta); }
-.btn:active::before { clip-path: polygon(0 0, calc(100% + 6rem) 0, 100% 100%, -6rem 100%); }
+.btn[data-touched] { color: #000; border-color: var(--magenta); }
+.btn[data-touched]::before { clip-path: polygon(0 0, calc(100% + 6rem) 0, 100% 100%, -6rem 100%); }
 
 /* --- header ---------------------------------------------------------------- */
 .site-header {
@@ -254,6 +255,7 @@
 @media (hover: hover) and (pointer: fine) {
   .nav-link:hover .mark { opacity: 1; translate: 0 0; }
 }
+.nav-link[data-touched] .mark { opacity: 1; translate: 0 0; }
 .site-menu .nav-link { width: fit-content; }
 .site-menu .nav-link .mark { position: static; display: none; margin-right: 0.4em; }
 .site-menu .nav-link.is-active .mark { display: inline-block; }
@@ -309,7 +311,8 @@
   transition: width 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), background-color 0.3s;
 }
 .pick.is-running .pick__box { background: var(--magenta); transition-duration: 0.24s, 0.1s; }
-.pick__word { position: absolute; left: 0; top: 0; }
+/* The words come and go; touches must land on the box, which stays. */
+.pick__word { position: absolute; left: 0; top: 0; pointer-events: none; }
 .pick__word.is-in { animation: pick-in 0.24s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
 .pick__word.is-out { animation: pick-out 0.24s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
 @keyframes pick-in { from { transform: translateY(100%); } }
@@ -356,6 +359,8 @@
   .card:hover .card__line::before { clip-path: polygon(0 0, calc(100% + 10px) 0, 100% 100%, -10px 100%); }
   .card:hover .mark { color: var(--magenta); }
 }
+.card[data-touched] .card__line::before { clip-path: polygon(0 0, calc(100% + 10px) 0, 100% 100%, -10px 100%); }
+.card[data-touched] .mark { color: var(--magenta); }
 
 /* --- project page ---------------------------------------------------------- */
 .project-hero {
@@ -427,6 +432,7 @@
 @media (hover: hover) and (pointer: fine) {
   .next:hover::before { clip-path: polygon(0 0, calc(100% + 30rem) 0, 100% 100%, -30rem 100%); }
 }
+.next[data-touched]::before { clip-path: polygon(0 0, calc(100% + 30rem) 0, 100% 100%, -30rem 100%); }
 
 .more { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem 1rem; }
 @media (min-width: 768px) { .more { grid-template-columns: repeat(3, 1fr); gap: 2.5rem 1.5rem; } }
@@ -554,11 +560,52 @@
 /* --- game ------------------------------------------------------------------ */
 .game { aspect-ratio: 16 / 9; overflow: hidden; background: #111; }
 .game iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* In a small window the game's start button would fall below the edge, so the
+   game gets a larger page and is shown scaled down. */
+@media (max-width: 1500px) {
+  .game iframe { width: 140%; height: 140%; transform: scale(calc(1 / 1.4)); transform-origin: 0 0; }
+}
+@media (max-width: 1023px) {
+  .game iframe { width: 200%; height: 200%; transform: scale(0.5); }
+}
+
+/* The game on a phone: over the whole page, under a bar with the way back. */
+.game-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.game-screen__bar {
+  flex: none;
+  padding: calc(env(safe-area-inset-top) + 0.4rem) 0.75rem 0.4rem calc(env(safe-area-inset-left) + 0.75rem);
+}
+.game-screen__view { flex: 1; min-height: 0; overflow: hidden; }
+.game-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* Phone held sideways: very low, so show the game scaled down here too. */
+@media (max-height: 520px) {
+  .game-screen__bar { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+  .game-screen iframe { width: 180%; height: 180%; transform: scale(calc(1 / 1.8)); transform-origin: 0 0; }
+}
+
+/* A resting finger lights things up (lib/fingerHover.ts), so the phone should not
+   answer with its own preview, text selection or grey flash. */
+@media (pointer: coarse) {
+  a:not(.footer__mail), button, .pick {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
 
 /* --- footer ---------------------------------------------------------------- */
 .footer { padding-block: 5rem 2rem; border-top: 1.5px solid #fff; }
 .footer__mail { display: inline-block; margin-top: 1rem; letter-spacing: -0.045em; }
 @media (hover: hover) and (pointer: fine) { .footer__mail:hover { color: var(--magenta); } }
+.footer__mail[data-touched] { color: var(--magenta); }
 .footer__base {
   display: flex;
   flex-wrap: wrap;
