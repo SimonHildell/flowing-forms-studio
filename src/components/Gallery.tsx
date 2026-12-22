@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import Button from "./Button";
 
 interface GalleryProps {
   srcs: string[];
@@ -55,33 +55,12 @@ const Gallery = ({ srcs, alt }: GalleryProps) => {
 
       {count > 1 && (
         <>
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            aria-label="Previous image"
-            className="absolute left-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-foreground backdrop-blur-sm transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 hover:bg-white"
-          >
-            <ChevronLeft className="h-5 w-5" strokeWidth={1.5} />
-          </button>
-          <button
-            type="button"
-            onClick={() => go(1)}
-            aria-label="Next image"
-            className="absolute right-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-foreground backdrop-blur-sm transition-opacity duration-300 md:opacity-60 md:group-hover:opacity-100 focus-visible:opacity-100 hover:bg-white"
-          >
-            <ChevronRight className="h-5 w-5" strokeWidth={1.5} />
-          </button>
-
-          <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
-            {srcs.map((src, i) => (
-              <span
-                key={src}
-                className={`h-1.5 rounded-full bg-white transition-all duration-300 ${
-                  i === index ? "w-5 opacity-100" : "w-1.5 opacity-50"
-                }`}
-              />
-            ))}
+          <div className="absolute bottom-0 right-0 flex">
+            <Button mark="left" onClick={() => go(-1)} aria-label="Previous image" className="btn--on-image" />
+            <Button mark="right" onClick={() => go(1)} aria-label="Next image" className="btn--on-image" />
           </div>
+
+          <p className="gallery-count" aria-live="polite">{index + 1} of {count}</p>
         </>
       )}
     </div>

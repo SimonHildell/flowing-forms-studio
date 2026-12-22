@@ -99,7 +99,7 @@ export type Detail = string | { text: string; link: { label: string; href: strin
 
 type ProjectInput = {
   id?: number;
-  /** URL segment — #/project/<slug>. Changing this changes the shareable link. */
+  /** URL segment — /project/<slug>. Changing this changes the shareable link. */
   slug: string;
   title: string;
   category: string;
@@ -113,6 +113,11 @@ type ProjectInput = {
    * blocks follow at the end. `description` is still the intro at the top.
    */
   post?: string[];
+  /**
+   * A YouTube video at the end of the page, with a line of text above it.
+   * `id` is the part after youtu.be/. Set `vertical` for a Short.
+   */
+  youtube?: { id: string; text: string; vertical?: boolean };
   /** Pull images and clips from src/assets/projects/<folder>/ automatically. */
   folder?: string;
   /** Hide from the published site; still visible in `npm run dev`. */
@@ -121,6 +126,10 @@ type ProjectInput = {
   image?: string;
   thumbnailVideo?: string;
   thumbnailPoster?: string;
+  /** Clip that sets the main image in motion, and the second in it that matches
+      the still. Left out, the card's clip is used from its start. */
+  heroVideo?: string;
+  heroStart?: number;
   media?: Media[];
 };
 
@@ -154,6 +163,7 @@ const entries: ProjectInput[] = [
     image: zephyrFront,
     thumbnailVideo: zephyrLoop,
     thumbnailPoster: zephyrLoopPoster,
+    heroStart: 38.5 / 25, // frame / frames per second
     description:
       "A breathing transport hub in Hässleholm. We figured out a panel system rooted in origami which is able to geometrically breathe, or rather expand in three dimensions. Based on projections for human traffic in the hub over the next years, we mapped projected passenger flow in Hässleholm over a full week, matched the peak capacity to the geometry, and let that data sculpt the structure across time. Not to optimize the space. Just as a gesture. The building is quietly acknowledging the people inside it.",
     details: [
@@ -181,6 +191,7 @@ const entries: ProjectInput[] = [
     image: naturumFront,
     thumbnailVideo: naturumLoop,
     thumbnailPoster: naturumLoopPoster,
+    heroStart: 13.5 / 10, // frame / frames per second
     description:
       "A hyperlocal public building that responds to its surroundings and building industry by exploring unconventional construction methods and material use. By utilizing pieces that are normally discarded in the forest industry today, this project sits on the edge of experimental and feasible.",
     details: [
@@ -211,12 +222,13 @@ const entries: ProjectInput[] = [
     image: audioFront,
     thumbnailVideo: audioLoop,
     thumbnailPoster: audioLoopPoster,
+    heroStart: 38.5 / 25, // frame / frames per second
     description:
       "This is geometry that uses sound as its input to generate visuals. I have made it both as a hobby project but also as part of the course 'programming for architects'.",
     details: [
       {
         text: "Workflows: Python, Touchdesigner",
-        link: { label: "Try it here", href: "./audio-visualizer.html" },
+        link: { label: "Try it here", href: "/audio-visualizer.html" },
       },
     ],
     media: [
@@ -236,6 +248,7 @@ const entries: ProjectInput[] = [
     image: nakaginFront,
     thumbnailVideo: nakaginLoop,
     thumbnailPoster: nakaginLoopPoster,
+    heroStart: (40.5 * 3) / 50, // frame / frames per second
     description:
       "A project where the main goal for us was to learn the Rhino, Grasshopper, and Unreal Engine workflow. We went for the cyberpunky aesthetic and the narrative that some experiment went wrong. Watch the video and hit me up if you want to play in the file.",
     details: [
@@ -268,6 +281,7 @@ const entries: ProjectInput[] = [
       "", // nothing under the city series video
       "16.11.26 played around some more.",
     ],
+    youtube: { id: "uaYrC7BeQzs", text: "Apparently I made a YouTube video out of this:" },
     details: [],
   },
 
@@ -322,7 +336,7 @@ const entries: ProjectInput[] = [
 // project to appear, then put the images in src/assets/projects/<folder>/.
 //
 //   {
-//     slug: "my-project",            // the URL: #/project/my-project
+//     slug: "my-project",            // the URL: /project/my-project
 //     title: "My project",
 //     category: "Academic Project",
 //     year: "2026",
@@ -347,6 +361,7 @@ const resolve = (entry: ProjectInput): Project => {
   return {
     ...entry,
     image: entry.image ?? found?.image ?? PLACEHOLDER_IMAGE,
+    heroVideo: entry.heroVideo ?? (entry.folder ? found?.heroVideo : entry.thumbnailVideo),
     thumbnailVideo: entry.thumbnailVideo ?? found?.thumbnailVideo,
     thumbnailPoster: entry.thumbnailPoster ?? found?.thumbnailPoster,
     media: entry.media ?? found?.media ?? [],

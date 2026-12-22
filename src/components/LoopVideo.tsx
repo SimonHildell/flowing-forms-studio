@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface LoopVideoProps {
   src: string;
@@ -22,10 +22,25 @@ interface LoopVideoProps {
  */
 const LoopVideo = ({ src, poster, className, lazy = true }: LoopVideoProps) => {
   const ref = useRef<HTMLVideoElement>(null);
+  // Nothing is downloaded until the clip is about a screen away. The poster
+  // frame stands in until then, so it looks the same.
+  const [near, setNear] = useState(!lazy);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (near || !el) return;
+    if (typeof IntersectionObserver === "undefined") return setNear(true);
+    const io = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) setNear(true); },
+      { rootMargin: "700px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !near) return;
 
     // Set imperatively as well as via attribute — some engines only honour the
     // property when deciding whether autoplay is allowed.
@@ -83,12 +98,12 @@ const LoopVideo = ({ src, poster, className, lazy = true }: LoopVideoProps) => {
       observer?.disconnect();
       window.clearTimeout(kick);
     };
-  }, [src, lazy]);
+  }, [src, lazy, near]);
 
   return (
     <video
       ref={ref}
-      src={src}
+      src={near ? src : undefined}
       poster={poster}
       autoPlay
       loop

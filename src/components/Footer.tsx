@@ -1,53 +1,33 @@
+import Button from "./Button";
 import portfolio from "@/assets/PortfolioSimonHildell.pdf";
+import { EMAIL, INSTAGRAM, LINKEDIN, LOCATION, ROLE } from "@/data/site";
 
-const Footer = () => {
-  return (
-    <footer id="contact" className="border-t border-border">
-      <div className="container py-16 md:py-24">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
-          {/* Left - Contact */}
-          <div className="md:col-span-6">
-            <h2 className="text-headline mb-6">Let's collaborate</h2>
-            <a
-              href="mailto:simon@hildell.com"
-              className="text-display hover:opacity-60 transition-opacity"
-            >
-              simon@hildell.com
-            </a>
-          </div>
+const Footer = () => (
+  <footer id="contact" className="dark-zone footer" data-dark="true">
+    <div className="container">
+      <h2 className="headline">Let's collaborate</h2>
+      <a href={`mailto:${EMAIL}`} className="display footer__mail">{EMAIL}</a>
 
-          {/* Right - Links */}
-          <div className="md:col-span-6 flex flex-col md:flex-row md:justify-end gap-8 md:gap-16">
-            <div>
-              <p className="text-caption mb-4">Social</p>
-              <div className="flex flex-col gap-2">
-                <a href="https://www.instagram.com/simonhildellworks/" target="_blank" rel="noopener noreferrer" className="text-body hover:opacity-60 transition-opacity">Instagram</a>
-                <a href="https://www.linkedin.com/in/simon-hildell-19b078107" target="_blank" rel="noopener noreferrer" className="text-body hover:opacity-60 transition-opacity">LinkedIn</a>
-              </div>
-            </div>
-            <div>
-              <p className="text-caption mb-4">Portfolio</p>
-              <div className="flex flex-col gap-2">
-                <a href={portfolio} target="_blank" rel="noopener noreferrer" className="text-body hover:opacity-60 transition-opacity">Selected works 2026</a>
-              </div>
-            </div>
-            <div>
-              <p className="text-caption mb-4">Location</p>
-              <p className="text-body text-muted-foreground">
-                Lund, Sweden
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom */}
-        <div className="mt-16 pt-8 border-t border-border flex flex-col md:flex-row justify-between gap-4">
-          <p className="text-caption">© 2026 Simon Hildell</p>
-          <p className="text-caption">Architectural & Computational Design student</p>
-        </div>
+      <div className="mt-10 flex flex-wrap gap-3 md:mt-14">
+        <Button href={INSTAGRAM} mark="out">Instagram</Button>
+        <Button href={LINKEDIN} mark="out">LinkedIn</Button>
+        <Button href={portfolio} mark="out">Selected works 2026</Button>
       </div>
-    </footer>
-  );
-};
+
+      <div className="footer__base">
+        <p>
+          © 2026 Simon Hildell
+          <br />
+          {ROLE}
+          <br />
+          {LOCATION}
+        </p>
+        <Button mark="up" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+          Back to top
+        </Button>
+      </div>
+    </div>
+  </footer>
+);
 
 export default Footer;

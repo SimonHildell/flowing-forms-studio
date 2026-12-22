@@ -10,7 +10,7 @@
 //   2. Add one line here with the same id, the label you want on the line, and
 //      the slug of the project it should open.
 //
-// `slug`  -> opens #/project/<slug>   (must exist in src/data/projects.ts)
+// `slug`  -> opens /project/<slug>   (must exist in src/data/projects.ts)
 // `href`  -> opens an external link instead
 // neither -> the building still highlights and shows its title, but isn't clickable
 // ---------------------------------------------------------------------------

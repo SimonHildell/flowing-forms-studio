@@ -1,33 +1,44 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import Button from "./Button";
+import Mark from "./Mark";
 import portfolio from "@/assets/PortfolioSimonHildell.pdf";
 
 const sections = [
   { id: "work", label: "Work" },
   { id: "about", label: "About" },
-  // Game takes you to the About section, which links on to simonhildell.xyz.
-  { id: "about", label: "Game" },
+  { id: "city", label: "City" },
+  { id: "game", label: "Game" },
   { id: "contact", label: "Contact" },
 ];
 
-const Header = () => {
+/** `onClose` adds the close button used on project pages. */
+const Header = ({ onClose }: { onClose?: () => void }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [onDark, setOnDark] = useState(false);
+  const [active, setActive] = useState("");
   const navigate = useNavigate();
-  const location = useLocation();
+  const { pathname } = useLocation();
 
-  // The header sits over the dark city banner for a full screen — flip it to a
-  // light-on-dark bar while that is behind it.
+  // Turn black over anything marked data-dark, and mark the section in view.
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const city = document.getElementById("city");
-      if (!city) return setOnDark(false);
-      const rect = city.getBoundingClientRect();
-      const mid = (window.innerWidth >= 768 ? 80 : 64) / 2;
-      setOnDark(rect.top <= mid && rect.bottom >= mid);
+      const mid = 36;
+      setOnDark(
+        [...document.querySelectorAll<HTMLElement>('[data-dark="true"]')].some((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top <= mid && r.bottom >= mid;
+        }),
+      );
+      const line = window.innerHeight * 0.45;
+      setActive(
+        sections.find(({ id }) => {
+          const r = document.getElementById(id)?.getBoundingClientRect();
+          return r && r.top <= line && r.bottom > line;
+        })?.id ?? "",
+      );
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -35,20 +46,27 @@ const Header = () => {
     update();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
+    window.addEventListener("ffs:dark", schedule);
     return () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
+      window.removeEventListener("ffs:dark", schedule);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [location.pathname]);
+  }, [pathname]);
 
-  // The router owns the URL hash, so section links scroll rather than navigate.
   const goToSection = (id: string) => (e: React.MouseEvent) => {
     e.preventDefault();
     setIsMenuOpen(false);
-    const scroll = () =>
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    if (location.pathname !== "/") {
+    const scroll = () => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      // The city opens as you scroll; land where it is fully open.
+      const extra = id === "city" ? Math.max(0, el.offsetHeight - window.innerHeight) : 0;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + extra, behavior: "smooth" });
+    };
+    if (pathname !== "/" && id !== "contact") {
+      sessionStorage.removeItem("ffs:home-scroll");
       navigate("/");
       window.setTimeout(scroll, 80);
     } else {
@@ -56,79 +74,59 @@ const Header = () => {
     }
   };
 
+  const links = (
+    <>
+      {sections.map((s) => (
+        <a
+          key={s.id}
+          href={`/#${s.id}`}
+          onClick={goToSection(s.id)}
+          className={`nav-link ${active === s.id ? "is-active" : ""}`}
+        >
+          <Mark />
+          {s.label}
+        </a>
+      ))}
+      <a href={portfolio} target="_blank" rel="noopener noreferrer" className="nav-link">
+        <Mark to="out" />
+        Portfolio
+      </a>
+    </>
+  );
+
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-40 backdrop-blur-sm transition-colors duration-300 ${
-        onDark ? "bg-black/30 text-white" : "bg-background/80 text-foreground"
-      }`}
-    >
-      <div className="container flex items-center justify-between h-16 md:h-20">
-        {/* Logo */}
-        <Link to="/" className="text-sm md:text-base font-normal tracking-tight">
+    <header className={`site-header ${onDark ? "is-dark" : ""}`}>
+      <div className="container flex h-16 items-center justify-between md:h-[72px]">
+        <Link
+          to="/"
+          className="site-name"
+          onClick={() => {
+            sessionStorage.removeItem("ffs:home-scroll");
+            if (pathname === "/") window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        >
           Simon Hildell
         </Link>
 
-        {/* Desktop navigation */}
-        <nav className="hidden md:flex items-center gap-8">
-          {sections.map((s) => (
-            <a
-              key={s.label}
-              href={`#${s.id}`}
-              onClick={goToSection(s.id)}
-              className="text-sm hover:opacity-60 transition-opacity"
-            >
-              {s.label}
-            </a>
-          ))}
-          <a
-            href={portfolio}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm hover:opacity-60 transition-opacity"
+        <div className="flex items-center gap-6">
+          <nav className="hidden items-center gap-7 md:flex">{links}</nav>
+          <button
+            type="button"
+            className="nav-link md:hidden"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-expanded={isMenuOpen}
           >
-            Portfolio
-          </a>
-        </nav>
-
-        {/* Mobile menu button */}
-        <button
-          className="md:hidden p-2"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          aria-label="Toggle menu"
-          aria-expanded={isMenuOpen}
-        >
-          {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+            {isMenuOpen ? "Close" : "Menu"}
+          </button>
+          {onClose && (
+            <Button mark="left" onClick={onClose} className="btn--small">All projects</Button>
+          )}
+        </div>
       </div>
 
-      {/* Mobile navigation */}
       {isMenuOpen && (
-        <nav
-          className={`md:hidden absolute top-16 left-0 right-0 border-b reveal ${
-            onDark ? "bg-black/90 border-white/10" : "bg-background border-border"
-          }`}
-        >
-          <div className="container py-6 flex flex-col gap-4">
-            {sections.map((s) => (
-              <a
-                key={s.label}
-                href={`#${s.id}`}
-                className="text-lg hover:opacity-60 transition-opacity"
-                onClick={goToSection(s.id)}
-              >
-                {s.label}
-              </a>
-            ))}
-            <a
-              href={portfolio}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-lg hover:opacity-60 transition-opacity"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Portfolio
-            </a>
-          </div>
+        <nav className="site-menu md:hidden">
+          <div className="container flex flex-col gap-4 py-6 text-2xl">{links}</div>
         </nav>
       )}
     </header>

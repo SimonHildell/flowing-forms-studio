@@ -15,6 +15,8 @@ import type { Media } from "./projects";
  *   hero.jpg / .png / .webp    optional. The big image at the top of the
  *                              project page, when the card image doesn't crop
  *                              well to a wide band
+ *   hero.mp4                   optional clip that sets the main image in motion.
+ *                              Same framing as hero.jpg, starting on that frame
  *   01-whatever.jpg            the images down the project page, shown in
  *   02-whatever.png            filename order — so number them
  *   03-whatever.loop.mp4       a silent looping clip (what a GIF used to be)
@@ -62,6 +64,7 @@ export const PLACEHOLDER_IMAGE =
 
 export type FolderMedia = {
   image?: string;
+  heroVideo?: string;
   thumbnailVideo?: string;
   thumbnailPoster?: string;
   media: Media[];
@@ -75,6 +78,7 @@ export const readFolder = (folder: string): FolderMedia => {
 
   const cover = entries.find((e) => stem(e.name) === "cover" && IMAGE_EXT.test(e.name));
   const coverClip = entries.find((e) => e.name.toLowerCase() === "cover.mp4");
+  const heroClip = entries.find((e) => e.name.toLowerCase() === "hero.mp4");
   const hero = entries.find((e) => stem(e.name) === "hero" && IMAGE_EXT.test(e.name));
 
   const media: Media[] = [];
@@ -108,6 +112,8 @@ export const readFolder = (folder: string): FolderMedia => {
 
   return {
     image: hero?.url ?? cover?.url,
+    // Without a hero image the cover is the main image, so its clip fits too.
+    heroVideo: heroClip?.url ?? (hero ? undefined : coverClip?.url),
     thumbnailVideo: coverClip?.url,
     thumbnailPoster: cover?.url,
     media,

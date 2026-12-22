@@ -1,8 +1,13 @@
 import { useEffect, useRef } from "react";
-import heroPanorama from "@/assets/hero-panorama.jpg";
+import Button from "./Button";
+import { useOpening } from "./Loader";
+import RoleTitle from "./RoleTitle";
+import heroPanorama from "@/assets/hero-panorama.webp";
+import portfolio from "@/assets/PortfolioSimonHildell.pdf";
 
 const HeroScroll = () => {
   const trackRef = useRef<HTMLDivElement>(null);
+  const { canvasRef, word, covered } = useOpening(heroPanorama, trackRef);
 
   // In-app browsers sometimes hand us a paused animation (backgrounded tab,
   // bfcache restore, a :hover that stuck on a touch screen). Nudge it back.
@@ -37,52 +42,41 @@ const HeroScroll = () => {
   }, []);
 
   return (
-    <section className="relative h-screen w-full overflow-hidden bg-background">
-      {/* Scrolling container */}
-      <div className="absolute inset-0 flex items-center">
-        <div ref={trackRef} className="animate-scroll-left flex">
-          {/* Duplicate the image for seamless loop */}
+    <section className="hero">
+      <div className="hero__strip">
+        <div ref={trackRef} className="animate-scroll-left flex h-full w-max">
+          {/* The image twice, for a seamless loop */}
           <img
             src={heroPanorama}
-            alt="Architectural panorama"
-            fetchPriority="high"
+            alt="Mosaic of Simon Hildell's projects"
             decoding="async"
-            className="h-[70vh] w-auto max-w-none object-cover"
+            {...{ fetchpriority: "high" }}
+            className="h-full w-auto max-w-none"
           />
           <img
             src={heroPanorama}
             alt=""
             aria-hidden="true"
             decoding="async"
-            className="h-[70vh] w-auto max-w-none object-cover"
+            className="h-full w-auto max-w-none"
           />
         </div>
+        {covered && <canvas ref={canvasRef} className="hero__cover" aria-hidden="true" />}
       </div>
 
-      {/* Overlay content */}
-<div className="absolute inset-0 flex flex-col justify-end pb-48 md:pb-64">
-  <div className="container">
-    <div
-      className="reveal text-white"
-      style={{ animationDelay: "0.5s" }}
-    >
-      {/*<p className="text-caption mb-2">TEXT ÖVER STOR TEXT</p>*/}
-      <h1 className="text-display max-w-3xl">
-        Computational and
-        <br />
-        architectural design
-        <br />
-        student
-      </h1>
-    </div>
-  </div>
-</div>
-
-
-
-      {/* Gradient overlays for smooth edges !!!!!!!!!!!!*/}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-background to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-background to-transparent" />
+      <div className="container hero__foot">
+        <RoleTitle loading={word} />
+        <div className="hero__buttons">
+          <Button
+            solid
+            mark="down"
+            onClick={() => document.getElementById("work")?.scrollIntoView({ behavior: "smooth" })}
+          >
+            See projects
+          </Button>
+          <Button href={portfolio} mark="out">Portfolio PDF</Button>
+        </div>
+      </div>
     </section>
   );
 };

@@ -22,9 +22,27 @@ git commit -m "site update"
 git push
 ```
 
-Asset URLs are relative (`base: "./"` in `vite.config.ts`), so the same build
-works at `simonhildell.github.io/flowing-forms-studio/` **and** on a custom
-domain — no rebuild needed if you add a CNAME later.
+## Links to projects
+
+Every project has its own address, for example
+`https://simonhildell.com/project/zephyr/`. The build writes a real page for each
+one (`docs/project/<slug>/`) with its own title, text and preview picture, so it
+can be pasted on LinkedIn. New projects are included automatically. Just copy
+the address from the browser. Old `/#/project/...`
+links still work.
+
+The preview picture is `public/share/<slug>.jpg`, 1200 x 630. If there isn't one,
+the project's cover is used. LinkedIn remembers old previews; refresh one at
+https://www.linkedin.com/post-inspector/.
+
+## Look
+
+The rules are at the top of the main part of `src/index.css`. Buttons are all
+`src/components/Button.tsx`, the triangle is `src/components/Mark.tsx`. The big
+title, the words it changes between and the contact links are in `src/data/site.ts`. The words on the loading
+screen are at the top of `src/components/Loader.tsx`, next to the picture grid of
+the front page strip (retrace it if you replace `hero-panorama.webp`). To add a YouTube video to a
+project, give it a `youtube` line; see Prompt modelling in `src/data/projects.ts`.
 
 ## Adding a project
 
@@ -36,7 +54,7 @@ project to appear, and fill it in:
 
 ```ts
 {
-  slug: "my-project",          // the URL: #/project/my-project
+  slug: "my-project",          // the URL: /project/my-project
   title: "My project",
   category: "Academic Project",
   year: "2026",
@@ -55,6 +73,7 @@ to write** — they're picked up automatically, in filename order:
 | `cover.jpg` | the card image, and the big image atop the project page |
 | `cover.mp4` | optional looping clip on the card |
 | `hero.jpg` | optional. The big image at the top of the project page, when the card image doesn't crop well to a wide band |
+| `hero.mp4` | optional clip that makes the big image move. Same framing as `hero.jpg`, starting on that frame |
 | `01-name.jpg` | page images, in filename order — so number them |
 | `02-name.loop.mp4` | silent looping clip (what a GIF used to be) |
 | `03-name.mp4` | video with sound and play controls |
@@ -71,7 +90,7 @@ up and click through to its page. Delete the line to publish.
 A city building pointing at a draft stays un-clickable on the live site until
 you publish the project, so nothing ever links into a void.
 
-### How many show before "Load more"
+### How many show before "Show more"
 
 One number, at the top of **`src/components/ProjectsSection.tsx`**:
 
@@ -79,8 +98,8 @@ One number, at the top of **`src/components/ProjectsSection.tsx`**:
 const PROJECTS_VISIBLE = 4;
 ```
 
-Set it to 6, 8, whatever. The Load more button appears only when there are more
-than that, and it says how many are left; once expanded it becomes View less.
+Set it to 6, 8, whatever. The button appears only when there are more
+than that, and it says how many are left; once expanded it becomes Show fewer.
 
 ### The older six projects
 
@@ -125,26 +144,21 @@ Stroke colour and weight in the SVG are ignored; the site styles the outlines
 itself. Nothing else needs touching — hover, tint, the growing line, the label
 and the link all come from those two files.
 
-### Replacing the city image
+### The endless image
 
-Drop a new PNG in and regenerate the derivatives:
+The city shows `city-tile-3810.webp` (and two smaller sizes): the drawing cut along
+its streets so the right edge continues into the left, inverted to white on black.
+It covers x 100 to 3910 and y 80 to 2950 of the 5196 x 3000 artboard, set as `TILE`
+in `src/components/IsoCity.tsx`. Outlines inside that area line up by themselves.
+A new or changed drawing needs a new tile. `scripts/city-tile.py` is what made this
+one; it finds the cut, and a few touch-ups in it are specific to this drawing.
 
-```sh
-python3 - <<'PY'
-from PIL import Image
-im = Image.open("path/to/new-city.png").convert("RGB")
-W, H = im.size
-for w in (5196, 2600, 1300):
-    r = im if w == W else im.resize((w, round(H*w/W)), Image.LANCZOS)
-    r.save(f"src/assets/city/city-{w}.webp", "WEBP", quality=84, method=6)
-    if w == 2600:
-        r.save("src/assets/city/city-2600.jpg", "JPEG", quality=82, optimize=True, progressive=True)
-PY
-```
+Clicking a building without a page shows the `NOT_BUILT` text, in the same file.
 
-The artwork is drawn on white and displayed inverted (`.ffs-city-img` in
-`src/index.css`). If you ever supply an already-dark image, delete that
-`filter: invert(1)`.
+## The game window
+
+`src/assets/game/game-loop.mp4` is a recorded loop from simonhildell.xyz. The real
+game only loads when somebody presses "Play it here".
 
 ## Media conventions
 
