@@ -6,6 +6,7 @@ import LoopVideo from "./LoopVideo";
 import MoreProjects from "./MoreProjects";
 import Player from "./Player";
 import ProjectHero from "./ProjectHero";
+import Reel from "./Reel";
 import type { Media, Project } from "@/data/projects";
 
 interface ProjectDetailProps {
@@ -25,6 +26,8 @@ const MediaItem = ({ item, title, index }: { item: Media; title: string; index: 
       return <LoopVideo src={item.src} poster={item.poster} className="h-auto w-full" />;
     case "gallery":
       return <Gallery srcs={item.srcs} alt={title} />;
+    case "reel":
+      return <Reel shape={item.shape} items={item.items} caption={item.caption} />;
     case "video":
       return <Player src={item.src} poster={item.poster} className="h-auto w-full" />;
     default:

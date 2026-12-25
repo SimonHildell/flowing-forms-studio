@@ -7,7 +7,7 @@
  *   rest        only lights up; lifting the finger does not open anything
  * The element also gets a "fingerenter" and a "fingerleave" event.
  */
-const TARGETS = ".btn, .card, .next, .nav-link, .site-name, .link, .footer__mail, .pick";
+const TARGETS = ".btn, .card, .next, .nav-link, .site-name, .link, .footer__mail, .pick, .slice__press";
 /** Longer than this, in ms, and it was a rest rather than a tap. */
 const REST = 450;
 /** Keeps the light on for a moment, so a short tap is seen too. */

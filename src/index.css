@@ -438,6 +438,126 @@
 @media (min-width: 768px) { .more { grid-template-columns: repeat(3, 1fr); gap: 2.5rem 1.5rem; } }
 @media (min-width: 1100px) { .more { grid-template-columns: repeat(6, 1fr); gap: 1.25rem; } }
 
+/* --- reel: several films in one frame ---------------------------------------
+   The open one has its full size, the others are slices of their own picture.
+   Only the shutters move; the pictures stay still behind them. */
+.reel { container-type: inline-size; margin-block: 4rem; }
+.space-y-8 > div:first-child > .reel { margin-top: 0; }
+.reel__frame { --gap: 6px; display: flex; gap: var(--gap); }
+.slice { position: relative; flex: none; overflow: hidden; background: #000; }
+.slice__media { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.slice__media > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.slice__media > img { transition: opacity 0.35s; }
+.slice__media > img.is-behind { opacity: 0; }
+.slice__press { position: absolute; inset: 0; width: 100%; background: rgb(0 0 0 / 0.42); transition: background-color 0.3s; }
+.slice.is-open .slice__press { background: transparent; }
+.slice__press:focus-visible { outline-offset: -3px; }
+
+.reel--wide .reel__frame, .reel--sheet .reel__frame { --h: 56.25cqw; flex-direction: column; }
+.reel--sheet .reel__frame { --h: 70.72cqw; }
+.reel--wide .slice, .reel--sheet .slice { width: 100%; height: 3.5rem; transition: height 0.6s cubic-bezier(0.4, 0.1, 0.15, 1); }
+.reel--wide .slice.is-open, .reel--sheet .slice.is-open { height: var(--h); }
+.reel--wide .slice__media, .reel--sheet .slice__media { width: 100cqw; height: var(--h); }
+
+.reel--tall .reel__frame {
+  --w: min(52cqw, calc((100vh - 8.5rem) * 0.5625));
+  height: calc(var(--w) / 0.5625);
+}
+.reel--tall .slice {
+  height: 100%;
+  width: calc((100cqw - var(--w) - var(--gap) * var(--others)) / var(--others));
+  transition: width 0.6s cubic-bezier(0.4, 0.1, 0.15, 1);
+}
+.reel--tall .slice.is-open { width: var(--w); }
+.reel--tall .slice__media { width: var(--w); height: 100%; }
+
+/* Drawings are white, so they get an outline and fade towards the paper. */
+.reel--sheet .slice { background: #fff; box-shadow: inset 0 0 0 1.5px #000; }
+.reel--sheet .slice__media { scale: 0.985; }
+.reel--sheet .slice__press { background: rgb(255 255 255 / 0.62); box-shadow: inset 0 0 0 1.5px #000; }
+
+.slice__name {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 0.4rem 0.7rem;
+  background: #fff;
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+.reel--sheet .slice__name { left: 1.5px; bottom: 1.5px; }
+.reel--tall .slice__name { writing-mode: vertical-rl; rotate: 180deg; padding: 0.7rem 0.4rem; }
+.slice__paused {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3.4rem;
+  height: 4rem;
+  translate: -50% -50%;
+  color: var(--magenta);
+}
+@media (hover: hover) and (pointer: fine) {
+  .slice:not(.is-open) .slice__press:hover { background: transparent; }
+  .slice__press:hover .slice__name { background: var(--magenta); }
+}
+.slice:not(.is-open) .slice__press[data-touched] { background: transparent; }
+.slice__press[data-touched] .slice__name { background: var(--magenta); }
+
+/* The same line as under the project cards; here it shows where the film is. */
+.reel__rule { margin-top: 0.75rem; border-top: 1.5px solid #000; }
+.reel__line {
+  --p: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  background:
+    linear-gradient(var(--magenta), var(--magenta)) left center / var(--p) 6px no-repeat,
+    linear-gradient(#000, #000) center / 100% 1.5px no-repeat;
+}
+.reel__line::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 1.5rem; background: transparent; }
+.reel__line::-moz-range-thumb { width: 14px; height: 1.5rem; border: 0; background: transparent; }
+.reel__line::-moz-range-track { background: transparent; }
+
+.reel__bar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.9rem 1.5rem; margin-top: 0.35rem; }
+.reel__rule + .reel__bar { margin-top: 0.9rem; }
+.reel__text h3, .lightbox__bar h3 { font-size: 1.5rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.025em; }
+.reel__text p { margin-top: 0.2rem; }
+.reel__keys { display: flex; gap: 0.6rem; }
+.reel__keys .btn { min-height: 3rem; }
+.reel__keys .btn--icon { width: 3rem; padding: 0; }
+.reel__arrows { display: flex; }
+.reel__arrows .btn + .btn { margin-left: -1.5px; }
+
+@container (max-width: 520px) {
+  .reel--tall .reel__frame { --w: 68cqw; }
+  .reel--wide .slice:not(.is-open), .reel--sheet .slice:not(.is-open) { height: 3rem; }
+  .slice__name { font-size: 0.9rem; }
+  .reel--tall .slice__name { padding: 0.6rem 0.25rem; left: 50%; translate: -50% 0; }
+  .reel__bar, .reel__keys { width: 100%; }
+  .reel__arrows { margin-left: auto; }
+}
+
+.lightbox { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; height: 100dvh; background: #fff; color: #000; }
+.lightbox__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: calc(env(safe-area-inset-top) + 0.7rem) 1.5rem 0.7rem;
+  border-bottom: 1.5px solid #000;
+}
+@media (max-width: 520px) { .lightbox__bar { padding-inline: 1rem; } .lightbox__bar h3 { font-size: 1.05rem; } }
+.lightbox__view { flex: 1; min-height: 0; overflow: auto; outline: none; }
+.lightbox__view img { display: block; width: max(100vw, 2300px); max-width: none; }
+.lightbox__view.is-whole { display: grid; place-items: center; }
+.lightbox__view.is-whole img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+
 /* --- city ------------------------------------------------------------------ */
 .city { position: relative; height: 270vh; background: #fff; }
 .city.is-still { height: 100vh; }
@@ -621,6 +741,7 @@
   html { scroll-behavior: auto; }
   .btn::before, .next::before, .card__line::before, .ffs-pin__text, .ffs-pin__line { transition-duration: 0.01ms; }
   .pick__word { animation-duration: 0.01ms !important; }
+  .slice, .slice__media > img { transition-duration: 0.01ms !important; }
 }
 
 /* ===========================================================================

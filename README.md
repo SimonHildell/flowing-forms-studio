@@ -35,6 +35,14 @@ The preview picture is `public/share/<slug>.jpg`, 1200 x 630. If there isn't one
 the project's cover is used. LinkedIn remembers old previews; refresh one at
 https://www.linkedin.com/post-inspector/.
 
+## Films in a reel
+
+Audio interactive shows its films in reels: one open, the others as slices, sound
+on one at a time. A reel is one entry in the project's `media` list in
+`src/data/projects.ts`. To add a film, put the .mp4 and a still (.webp, same name)
+in `src/assets/projects/audio-interactive/`, import both and add a line to `items`.
+Films are H.264 at 1600 x 900 or 864 x 1536; about 0.5 MB per second.
+
 ## Look
 
 The rules are at the top of the main part of `src/index.css`. Buttons are all

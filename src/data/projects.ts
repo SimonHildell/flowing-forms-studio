@@ -18,6 +18,7 @@
 //   publish it.
 // ---------------------------------------------------------------------------
 
+import type { ReelItem } from "@/components/Reel";
 import { readFolder, PLACEHOLDER_IMAGE } from "./projectMedia";
 
 // Stills (optimised webp)
@@ -83,6 +84,28 @@ import tel from "@/assets/opt/Tel.mp4";
 import touchdesigner from "@/assets/opt/TD.mp4";
 import python from "@/assets/opt/pyth2.mp4";
 
+// Audio interactive: films rendered in Blender, their stills, and the diagrams
+import giorgioFilm from "@/assets/projects/audio-interactive/giorgio.mp4";
+import giorgioStill from "@/assets/projects/audio-interactive/giorgio.webp";
+import monumentFilm from "@/assets/projects/audio-interactive/monument.mp4";
+import monumentStill from "@/assets/projects/audio-interactive/monument.webp";
+import hallFilm from "@/assets/projects/audio-interactive/veridis-quo.mp4";
+import hallStill from "@/assets/projects/audio-interactive/veridis-quo.webp";
+import colosseumFilm from "@/assets/projects/audio-interactive/colosseum.mp4";
+import colosseumStill from "@/assets/projects/audio-interactive/colosseum.webp";
+import parthenonFilm from "@/assets/projects/audio-interactive/parthenon.mp4";
+import parthenonStill from "@/assets/projects/audio-interactive/parthenon.webp";
+import concreteFilm from "@/assets/projects/audio-interactive/concrete-hall.mp4";
+import concreteStill from "@/assets/projects/audio-interactive/concrete-hall.webp";
+import magentaStill from "@/assets/projects/audio-interactive/particles-magenta.webp";
+import colourStill from "@/assets/projects/audio-interactive/particles-colour.webp";
+import tdStill from "@/assets/projects/audio-interactive/touchdesigner.webp";
+import pythonStill from "@/assets/projects/audio-interactive/python.webp";
+import diagramColosseum from "@/assets/projects/audio-interactive/diagram-colosseum.webp";
+import diagramColosseumFull from "@/assets/projects/audio-interactive/diagram-colosseum-full.webp";
+import diagramHall from "@/assets/projects/audio-interactive/diagram-industrial-hall.webp";
+import diagramHallFull from "@/assets/projects/audio-interactive/diagram-industrial-hall-full.webp";
+
 // Documents
 import naturumReport from "@/assets/Report.pdf";
 
@@ -93,7 +116,9 @@ export type Media =
   /** A real video: has sound and controls. */
   | { type: "video"; src: string; poster?: string }
   /** Several images sharing one spot, with arrows to step through them. */
-  | { type: "gallery"; srcs: string[] };
+  | { type: "gallery"; srcs: string[] }
+  /** Several films or drawings in one frame, one open at a time. See Reel.tsx. */
+  | { type: "reel"; shape: "wide" | "tall" | "sheet"; caption?: string; items: ReelItem[] };
 
 export type Detail = string | { text: string; link: { label: string; href: string } };
 
@@ -224,18 +249,53 @@ const entries: ProjectInput[] = [
     thumbnailPoster: audioLoopPoster,
     heroStart: 38.5 / 25, // frame / frames per second
     description:
-      "This is geometry that uses sound as its input to generate visuals. I have made it both as a hobby project but also as part of the course 'programming for architects'.",
+      'This is geometry that uses sound as its input to generate visuals. It is partly from the course "programming for architects" at LTH but mostly things I do in my spare time. Here I have tried different setups, TouchDesigner, Blender and Python, on some of my favourite songs.',
     details: [
       {
-        text: "Workflows: Python, Touchdesigner",
+        text: "Workflows: Blender, Python, TouchDesigner",
         link: { label: "Try it here", href: "/audio-visualizer.html" },
       },
     ],
     media: [
-      { type: "video", src: verdisQuo },
-      { type: "video", src: tel },
-      { type: "video", src: touchdesigner },
-      { type: "video", src: python },
+      {
+        type: "reel",
+        shape: "wide",
+        caption: "Rendered in Blender",
+        items: [
+          { title: "Giorgio by Moroder", image: giorgioStill, video: giorgioFilm },
+          { title: "Monument", image: monumentStill, video: monumentFilm },
+        ],
+      },
+      {
+        type: "reel",
+        shape: "tall",
+        caption: "Rendered in Blender",
+        items: [
+          { title: "Monument", image: colosseumStill, video: colosseumFilm },
+          { title: "Bizarre love triangle", image: parthenonStill, video: parthenonFilm },
+          { title: "Veridis Quo", image: hallStill, video: hallFilm },
+          { title: "Love will tear us apart", image: concreteStill, video: concreteFilm },
+        ],
+      },
+      {
+        type: "reel",
+        shape: "sheet",
+        items: [
+          { title: "Diagram, Colosseum", image: diagramColosseum, full: diagramColosseumFull },
+          { title: "Diagram, industrial hall", image: diagramHall, full: diagramHallFull },
+        ],
+      },
+      {
+        type: "reel",
+        shape: "wide",
+        caption: "Made with TouchDesigner and Python",
+        items: [
+          { title: "Veridis Quo", image: magentaStill, video: verdisQuo },
+          { title: "Television rules the nation", image: colourStill, video: tel },
+          { title: "Turn off the lights", image: tdStill, video: touchdesigner },
+          { title: "Various", image: pythonStill, video: python },
+        ],
+      },
     ],
   },
 
